@@ -42,7 +42,7 @@ async function get(id) {
 
 // cmd用: base64で埋め込み → %TEMP%に Shift_JIS + CRLF の .cmd を書いて実行 → 削除
 function wrapCmd(src) {
-  const norm = "@echo off\r\n" + src.replace(/^\uFEFF/, "").replace(/\r?\n/g, "\r\n");
+  const norm = "@echo off\r\n" + src.replace(/^﻿/, "").replace(/\r?\n/g, "\r\n");
   const b64 = Buffer.from(norm, "utf8").toString("base64");
   return [
     `$t=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}'))`,
@@ -127,6 +127,9 @@ button{font-size:16px;padding:10px 16px;border:0;border-radius:6px;background:#4
 button.sub{background:#8a96a8}#out{margin-top:16px;padding:14px;background:#fff;border-radius:8px;display:none}
 #num{font-size:56px;font-weight:700;letter-spacing:4px}#cmd{font:15px ui-monospace,Consolas,monospace;word-break:break-all}
 #err{color:#dd4335;font-weight:700}
+#tips{margin-top:20px;font-size:14px}#tips summary{color:#4779bd;font-weight:700;padding:6px 0}
+#tips dt{font-weight:700;margin-top:10px}#tips dd{margin:4px 0 0 0}
+#tips code{display:block;margin-top:4px;padding:6px;background:#fff;border-radius:4px;word-break:break-all;font:13px ui-monospace,Consolas,monospace}
 </style></head><body>
 <input id="pass" type="password" placeholder="合言葉" autocomplete="current-password">
 <div class="row"><button class="sub" id="paste" type="button">クリップボードから貼付</button>
@@ -140,6 +143,19 @@ button.sub{background:#8a96a8}#out{margin-top:16px;padding:14px;background:#fff;
 <button id="go">発行</button> <span id="err"></span>
 <div id="out"><div id="num"></div><div id="cmd"></div><div id="exp"></div>
 <div class="row"><button class="sub" id="cp" type="button">コマンドをコピー</button></div></div>
+<details id="tips"><summary>うまく動かないとき</summary>
+<dl>
+<dt>TLSエラーで irm が失敗（古いWin10）</dt>
+<dd>先にこれを打ってから irm し直す<br><code>[Net.ServicePointManager]::SecurityProtocol='Tls12'</code></dd>
+<dt>UTM・プロキシのある会社で繋がらない</dt>
+<dd>スマホのテザリングに一時的に繋ぎ替える</dd>
+<dt>引用符が化ける・余計な文字が入る</dt>
+<dd>Claudeのコードはコードブロック右上のコピーボタンで取る。cmdモードは“ ” ‘ ’ に特に注意</dd>
+<dt>管理者権限が要るコマンド</dt>
+<dd>Win+X →「ターミナル（管理者）」で実行</dd>
+<dt>WARNING が出る</dt>
+<dd>番号違い・30分の期限切れ・「1回取得で消す」で取得済み のどれか</dd>
+</dl></details>
 <script>
 const $=id=>document.getElementById(id);
 try{$('pass').value=localStorage.getItem('xpass')||''}catch(e){}
